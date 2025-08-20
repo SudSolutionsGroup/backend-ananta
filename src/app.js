@@ -12,40 +12,27 @@ const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
-// Middleware - CORS configurado para Vercel
+// Middleware - CORS configurado para Vercel// Middleware - CORS simplificado
 app.use(cors({
-  origin: function (origin, callback) {
-    // Permitir requests sin origin (como apps móviles, Postman, etc.)
-    if (!origin) return callback(null, true);
-    
-    const allowedOrigins = [
-      process.env.FRONTEND_URL,
-      'https://tu-frontend.vercel.app', // ← REEMPLAZA ESTO con tu URL real
-      'http://localhost:3000',
-      'http://localhost:3001',
-      'http://localhost:5173' // Para Vite/React
-    ].filter(Boolean); // Remover valores falsos
-
-    if (allowedOrigins.includes(origin) || 
-        allowedOrigins.some(allowed => origin.includes(allowed)) ||
-        origin.includes('vercel.app') || // Permitir cualquier subdominio de vercel
-        origin.includes('localhost')) {
-      callback(null, true);
-    } else {
-      console.log('Bloqueado por CORS:', origin);
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: [
+    'http://localhost:5173',
+    'https://tu-frontend.vercel.app', // Reemplaza con tu frontend real
+    'https://*.vercel.app',
+    'https://*.vercel.app'
+  ],
   credentials: true,
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS', 'HEAD'],
-  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With', 'Accept']
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With']
 }));
 
-// Manejar preflight requests
-app.options('*', cors());
-
-app.use(bodyParser.json({ limit: '10mb' }));
-app.use(bodyParser.urlencoded({ extended: true, limit: '10mb' }));
+// Manejar manualmente las requests OPTIONS (preflight)
+app.options('*', (req, res) => {
+  res.header('Access-Control-Allow-Origin', req.headers.origin || '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  res.status(200).send();
+});
 
 // Health check endpoint (importante para Vercel)
 app.get('/api/health', (req, res) => {
