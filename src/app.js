@@ -22,7 +22,6 @@ app.use('/api/clientes', clientesRoutes);
 app.use('/api/contacto', emailRoutes);
 app.use('/api/metrics', metricsRoutes);
 app.use('/api/transacciones', transaccionesRoutes); // Nueva ruta para transacciones
-app.use('/api/auth', authRoutes); // Nueva ruta para autenticación
 
 
 // Error handling
