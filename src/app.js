@@ -16,19 +16,7 @@ const app = express();
 app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-// Agrega este middleware antes de tus rutas
-app.use((req, res, next) => {
-  res.header('Access-Control-Allow-Origin', 'https://www.sudsolutions.mx');
-  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
-  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
-  res.header('Access-Control-Allow-Credentials', 'true');
-  
-  if (req.method === 'OPTIONS') {
-    return res.status(200).end();
-  }
-  
-  next();
-});
+
 // Ruta básica de prueba
 app.get('/', (req, res) => {
   res.json({ 
