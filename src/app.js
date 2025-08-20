@@ -5,35 +5,38 @@ require('dotenv').config();
 
 const app = express();
 
-// Configuración específica de CORS
-const corsOptions = {
-  origin: [
-    'https://www.sudsolutions.mx',
-    'https://sudsolutions.mx',
-    'http://localhost:3000', // Para desarrollo local
-    'http://localhost:5173'  // Si usas Vite
-  ],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
-};
-
-// Middleware
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); // Para manejar preflight requests
+// Configuración AGRESIVA de CORS
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', '*');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  
+  // Manejar preflight requests
+  if (req.method === 'OPTIONS') {
+    return res.status(200).end();
+  }
+  
+  next();
+});
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// ... el resto de tu código permanece igual
+// Ruta básica de prueba
+app.get('/', (req, res) => {
+  res.json({ 
+    message: '✅ Backend funcionando en Vercel!',
+    status: 'active',
+    timestamp: new Date().toISOString()
+  });
+});
 
 // Routes
-app.use('/api/clientes', clientesRoutes);
-app.use('/api/contacto', emailRoutes);
-app.use('/api/metrics', metricsRoutes);
-app.use('/api/transacciones', transaccionesRoutes); // Nueva ruta para transacciones
-app.use('/api/auth', authRoutes); // Nueva ruta para autenticación
-
+app.use('/api/clientes', require('./routes/clientesRoutes'));
+app.use('/api/contacto', require('./routes/emailServiceRoutes'));
+app.use('/api/metrics', require('./routes/metricsRoutes'));
+app.use('/api/transacciones', require('./routes/transaccionesRoutes'));
+app.use('/api/auth', require('./routes/authRoutes'));
 
 // Error handling
 app.use((err, req, res, next) => {
