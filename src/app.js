@@ -3,43 +3,21 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 require('dotenv').config();
 
+// Import routes
+const clientesRoutes = require('./routes/clientesRoutes');
+const emailRoutes = require('./routes/emailServiceRoutes');
+const metricsRoutes = require('./routes/metricsRoutes');
+const transaccionesRoutes = require('./routes/transaccionesRoutes');
+const authRoutes = require('./routes/authRoutes'); // Nueva importación
+
 const app = express();
 
-// Configuración específica de CORS
-const corsOptions = {
-  origin: function (origin, callback) {
-    // Permitir requests sin origin (como mobile apps o curl)
-    if (!origin) return callback(null, true);
-    
-    const allowedOrigins = [
-      'https://www.sudsolutions.mx',
-      'https://sudsolutions.mx',
-      'http://localhost:3000',
-      'http://localhost:5173'
-    ];
-    
-    if (allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
-};
-
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions));
-
 // Middleware
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); // Para preflight requests
-
+app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
-// Resto de tu código...
+
 
 // Routes
 app.use('/api/clientes', clientesRoutes);
