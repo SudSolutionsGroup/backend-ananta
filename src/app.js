@@ -1,40 +1,27 @@
-// app.js
 const express = require('express');
 const bodyParser = require('body-parser');
 const cors = require('cors');
 require('dotenv').config();
 
-// app.js
-const allowedOrigins = [
-  'https://www.sudsolutions.mx',
-  'http://localhost:5173'
-];
-
-const corsOptions = {
-  origin: function (origin, callback) {
-    if (!origin || allowedOrigins.indexOf(origin) !== -1) {
-      callback(null, true);
-    } else {
-      callback(new Error('Not allowed by CORS'));
-    }
-  },
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-};
-
-app.use(cors(corsOptions));
-
-// Import routes
-const clientesRoutes = require('./routes/clientesRoutes');
-const emailRoutes = require('./routes/emailServiceRoutes');
-const metricsRoutes = require('./routes/metricsRoutes');
-const transaccionesRoutes = require('./routes/transaccionesRoutes');
-const authRoutes = require('./routes/authRoutes');
-
 const app = express();
 
+// Configuración específica de CORS
+const corsOptions = {
+  origin: [
+    'https://www.sudsolutions.mx',
+    'https://sudsolutions.mx',
+    'http://localhost:3000', // Para desarrollo local
+    'http://localhost:5173'  // Si usas Vite
+  ],
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization'],
+  credentials: true
+};
+
 // Middleware
-app.use(cors(corsOptions)); // Aplica las opciones de CORS aquí
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions)); // Para manejar preflight requests
+
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
