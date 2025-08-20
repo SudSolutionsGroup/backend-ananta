@@ -4,17 +4,14 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 require('dotenv').config();
 
-// Define los orígenes permitidos
+// app.js
 const allowedOrigins = [
   'https://www.sudsolutions.mx',
   'http://localhost:5173'
 ];
 
-// Define las opciones de CORS
 const corsOptions = {
   origin: function (origin, callback) {
-    // Permite solicitudes sin origen (como las de un cliente REST)
-    // o si el origen está en la lista de permitidos
     if (!origin || allowedOrigins.indexOf(origin) !== -1) {
       callback(null, true);
     } else {
@@ -24,6 +21,8 @@ const corsOptions = {
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
 };
+
+app.use(cors(corsOptions));
 
 // Import routes
 const clientesRoutes = require('./routes/clientesRoutes');
