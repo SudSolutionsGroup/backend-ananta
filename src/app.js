@@ -12,25 +12,33 @@ const authRoutes = require('./routes/authRoutes'); // Nueva importación
 
 const app = express();
 
-// Middleware
+// 🔥 SOLUCIÓN: Agrega esto AL PRINCIPIO de tu middleware
+// Manejar preflight OPTIONS antes de cualquier middleware de autenticación
+app.options('*', (req, res) => {
+  res.header('Access-Control-Allow-Origin', 'http://localhost:5173');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization, X-Requested-With');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  res.status(200).end();
+});
+
+// Configuración de CORS para todas las responses
+app.use((req, res, next) => {
+  res.header('Access-Control-Allow-Origin', 'http://localhost:5173');
+  res.header('Access-Control-Allow-Credentials', 'true');
+  res.header('Access-Control-Allow-Methods', 'GET, POST, PUT, DELETE, PATCH, OPTIONS');
+  res.header('Access-Control-Allow-Headers', 'Content-Type, Authorization');
+  next();
+});
+
+// Si usas el paquete cors, configúralo así:
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true
+}));
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
-// Configuración básica de CORS
-// Middleware para excluir OPTIONS de la autenticación
-app.use((req, res, next) => {
-  if (req.method === 'OPTIONS') {
-    return next(); // Saltar autenticación para preflight
-  }
-  // Tu lógica de autenticación normal aquí
-  authenticateToken(req, res, next);
-});
-
-// Luego configura CORS
-app.use(cors({
-  origin: ['http://localhost:5173', 'https://tu-frontend.vercel.app'],
-  credentials: true
-}));
 
 // Routes
 app.use('/api/clientes', clientesRoutes);
