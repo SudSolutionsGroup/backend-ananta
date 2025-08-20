@@ -23,7 +23,7 @@ const authController = {
             // Crear token JWT
             const token = jwt.sign(
                 { id: usuario.id, username: usuario.username, rol: usuario.rol },
-                process.env.JWT_SECRET,
+                process.env.SUPABASE_JWT_SECRET,
                 { expiresIn: '1h' }
             );
             
