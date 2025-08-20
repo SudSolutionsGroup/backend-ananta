@@ -1,5 +1,7 @@
 const { Pool } = require('pg');
-require('dotenv').config();
+
+console.log('Intentando conectar a:', process.env.DB_HOST);
+console.log('Usuario:', process.env.DB_USER);
 
 const pool = new Pool({
   host: process.env.DB_HOST,
@@ -8,7 +10,17 @@ const pool = new Pool({
   password: process.env.DB_PASSWORD,
   database: process.env.DB_DATABASE,
   ssl: {
-    rejectUnauthorized: false // Esto es REQUERIDO para Supabase
+    rejectUnauthorized: false
+  }
+});
+
+// Test connection on startup
+pool.connect((err, client, release) => {
+  if (err) {
+    console.error('Error conectando a la BD:', err);
+  } else {
+    console.log('✅ Conectado a Supabase correctamente');
+    release();
   }
 });
 
