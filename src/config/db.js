@@ -2,11 +2,11 @@ const { Pool } = require('pg');
 require('dotenv').config();
 
 const pool = new Pool({
-  host: 'db.vkbrtxpbapdqkfqqkpwq.supabase.co',
-  port: 5432,
-  user: 'postgres',
+  host: process.env.DB_HOST,
+  port: process.env.DB_PORT,
+  user: process.env.DB_USER,
   password: process.env.DB_PASSWORD,
-  database: 'postgres',
+  database: process.env.DB_DATABASE,
   ssl: {
     rejectUnauthorized: false // Esto es REQUERIDO para Supabase
   }
