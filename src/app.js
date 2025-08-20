@@ -7,16 +7,30 @@ const app = express();
 
 // Configuración específica de CORS
 const corsOptions = {
-  origin: [
-    'https://www.sudsolutions.mx',
-    'https://sudsolutions.mx',
-    'http://localhost:3000', // Para desarrollo local
-    'http://localhost:5173'  // Para Vite dev server
-  ],
+  origin: function (origin, callback) {
+    // Permitir requests sin origin (como mobile apps o curl)
+    if (!origin) return callback(null, true);
+    
+    const allowedOrigins = [
+      'https://www.sudsolutions.mx',
+      'https://sudsolutions.mx',
+      'http://localhost:3000',
+      'http://localhost:5173'
+    ];
+    
+    if (allowedOrigins.indexOf(origin) !== -1) {
+      callback(null, true);
+    } else {
+      callback(new Error('Not allowed by CORS'));
+    }
+  },
   methods: ['GET', 'POST', 'PUT', 'DELETE', 'PATCH', 'OPTIONS'],
   allowedHeaders: ['Content-Type', 'Authorization'],
   credentials: true
 };
+
+app.use(cors(corsOptions));
+app.options('*', cors(corsOptions));
 
 // Middleware
 app.use(cors(corsOptions));
