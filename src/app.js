@@ -3,29 +3,27 @@ const bodyParser = require('body-parser');
 const cors = require('cors');
 require('dotenv').config();
 
+// Import routes
+const clientesRoutes = require('./routes/clientesRoutes');
+const emailRoutes = require('./routes/emailServiceRoutes');
+const metricsRoutes = require('./routes/metricsRoutes');
+const transaccionesRoutes = require('./routes/transaccionesRoutes');
+const authRoutes = require('./routes/authRoutes'); // Nueva importación
+
 const app = express();
 
-// Configuración específica de CORS
-const corsOptions = {
-  origin: [
-    'https://www.sudsolutions.mx',
-    'https://sudsolutions.mx',
-    'http://localhost:3000', // para desarrollo
-    'http://localhost:5173'  // si usas Vite
-  ],
-  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: true
-};
-
 // Middleware
-app.use(cors(corsOptions));
-app.options('*', cors(corsOptions)); // Manejar todas las solicitudes OPTIONS
 
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
+const corsOptions = {
+  origin: '*', // Permite todos los orígenes (NO recomendado para producción)
+  methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
+  allowedHeaders: ['Content-Type', 'Authorization']
+};
 
-// ... resto del código
+app.use(cors(corsOptions));
+
 // Routes
 app.use('/api/clientes', clientesRoutes);
 app.use('/api/contacto', emailRoutes);
