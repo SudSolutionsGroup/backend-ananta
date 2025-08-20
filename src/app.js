@@ -17,6 +17,15 @@ app.use(cors());
 app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
+// Ruta básica de prueba
+app.get('/', (req, res) => {
+  res.json({ 
+    message: '✅ Backend funcionando en Vercel!',
+    status: 'active',
+    timestamp: new Date().toISOString()
+  });
+});
+
 // Routes
 app.use('/api/clientes', clientesRoutes);
 app.use('/api/contacto', emailRoutes);
