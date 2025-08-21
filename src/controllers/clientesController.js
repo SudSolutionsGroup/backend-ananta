@@ -8,6 +8,7 @@ const {
   createCliente,
   updateCliente,
   deleteCliente,
+  getClienteByPaypalId
 } = require('../models/clientesModel');
 
 exports.getAll = async (req, res) => {
@@ -128,14 +129,16 @@ exports.delete = async (req, res) => {
   }
 };
 
-// Función auxiliar para obtener id_pais desde el código de país
-async function getPaisIdByCode(codigoPais) {
-  if (!codigoPais) return null;
-  
-  const { rows } = await pool.query(
-    'SELECT id_pais FROM paises WHERE codigo_pais = $1 LIMIT 1',
-    [codigoPais]
-  );
-  
-  return rows[0]?.id_pais || null;
-}
+
+
+exports.getByPaypalId = async (req, res) => {
+  try {
+    const cliente = await getClienteByPaypalId(req.params.paypalId);
+    if (!cliente) {
+      return res.status(404).json({ error: 'Cliente no encontrado' });
+    }
+    res.json(cliente);
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};

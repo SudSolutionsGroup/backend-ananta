@@ -178,6 +178,22 @@ const deleteCliente = async (id) => {
   return result;
 };
 
+const getClienteByPaypalId = async (paypalId) => {
+  const { rows } = await pool.query(`
+    SELECT 
+      c.*,
+      p.nombre_producto,
+      pa.nombre_pais,
+      ec.nombre_estado_contacto
+    FROM clientes c
+    JOIN productos p ON c.id_producto = p.id_producto
+    JOIN paises pa ON c.id_pais = pa.id_pais
+    JOIN estado_contacto ec ON c.id_estado_contacto = ec.id_estado_contacto
+    WHERE c.paypal_id = $1
+  `, [paypalId]);
+  return rows[0];
+};
+
 module.exports = {
   getAllClientes,
   getAnantaClientes,
@@ -188,4 +204,5 @@ module.exports = {
   createCliente,
   updateCliente,
   deleteCliente,
+  getClienteByPaypalId
 };

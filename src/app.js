@@ -8,7 +8,7 @@ const clientesRoutes = require('./routes/clientesRoutes');
 const emailRoutes = require('./routes/emailServiceRoutes');
 const metricsRoutes = require('./routes/metricsRoutes');
 const transaccionesRoutes = require('./routes/transaccionesRoutes');
-const authRoutes = require('./routes/authRoutes'); // Nueva importación
+const authRoutes = require('./routes/authRoutes');
 
 const app = express();
 
@@ -18,11 +18,11 @@ app.use(bodyParser.json());
 app.use(bodyParser.urlencoded({ extended: true }));
 
 // Routes
-app.use('/api/clientes', clientesRoutes);
+app.use('/api/clientes', clientesRoutes); // ← Aquí se incluyen TODAS las rutas de clientes
 app.use('/api/contacto', emailRoutes);
 app.use('/api/metrics', metricsRoutes);
-app.use('/api/transacciones', transaccionesRoutes); // Nueva ruta para transacciones
-
+app.use('/api/transacciones', transaccionesRoutes);
+app.use('/api/auth', authRoutes); // ← Te faltaba esta línea
 
 // Error handling
 app.use((err, req, res, next) => {
