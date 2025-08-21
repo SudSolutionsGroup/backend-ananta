@@ -2,10 +2,15 @@ const nodemailer = require('nodemailer');
 require('dotenv').config();
 
 const transporter = nodemailer.createTransport({
-  service: process.env.EMAIL_SERVICE || 'Gmail',
+  host: 'colombia.sudsolutions.mx', // ← Servidor SMTP
+  port: 587,                        // Puerto más común
+  secure: false,                    // false para TLS
   auth: {
-    user: process.env.EMAIL_USER,
+    user: 'ventas@sudsolutions.mx',
     pass: process.env.EMAIL_PASS
+  },
+  tls: {
+    rejectUnauthorized: false
   }
 });
 
