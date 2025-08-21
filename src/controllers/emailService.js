@@ -494,7 +494,7 @@ exports.enviarCorreoNotificacionCompraAdmin = async (req, res) => {
       </div>
 
       <div style="text-align: center; margin-top: 24px;">
-        <a href="https://www.sudsolutions.mx/admin/compras/${id_cliente}" style="display: inline-block; background: linear-gradient(to right, #9BBF5F, #73963C); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(155, 191, 95, 0.3); margin: 0 10px;">
+        <a href="https://www.sudsolutions.mx/compras/${id_cliente}" style="display: inline-block; background: linear-gradient(to right, #9BBF5F, #73963C); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(155, 191, 95, 0.3); margin: 0 10px;">
           Ver compra en admin
         </a>
         <a href="mailto:${correo}" style="display: inline-block; background: linear-gradient(to right, #4A90E2, #357ABD); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3); margin: 0 10px;">
