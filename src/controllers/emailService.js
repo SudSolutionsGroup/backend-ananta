@@ -319,9 +319,8 @@ exports.enviarCorreoPersonalizado = async (req, res) => {
  */
 exports.enviarCorreoConfirmacionCompra = async (req, res) => {
   try {
-    const { nombre, correo, modulos, monto_pagado, paypal_id, id_cliente } = req.body; // Asegúrate de recibir el id
+    const { nombre, correo, modulos, monto_pagado, paypal_id, id_cliente } = req.body;
 
-    // Formatear la lista de módulos
     const modulosList = modulos.map(m => `<li style="margin-bottom: 6px;">${m.title || m}</li>`).join('');
 
     const htmlContent = `
@@ -362,7 +361,7 @@ exports.enviarCorreoConfirmacionCompra = async (req, res) => {
         </div>
 
         <div style="text-align: center; margin-top: 20px;">
-          <a href="http://localhost:5173/compra/${id_cliente}" style="display: inline-block; background: linear-gradient(to right, #9BBF5F, #73963C); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(155, 191, 95, 0.3);">
+          <a href="https://www.sudsolutions.mx/compra/${id_cliente}" style="display: inline-block; background: linear-gradient(to right, #9BBF5F, #73963C); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(155, 191, 95, 0.3);">
             Ver compra
           </a>
         </div>
@@ -401,6 +400,132 @@ exports.enviarCorreoConfirmacionCompra = async (req, res) => {
     res.status(500).json({ 
       success: false,
       message: 'Error al enviar el correo de confirmación de compra',
+      error: error.message 
+    });
+  }
+};
+
+/**
+ * @desc Envía un correo de notificación a la administración sobre una nueva compra
+ * @route POST /api/compras/enviar-notificacion-admin
+ * @access Private
+ */
+exports.enviarCorreoNotificacionCompraAdmin = async (req, res) => {
+  try {
+    const { nombre, correo, telefono, empresa, modulos, monto_pagado, paypal_id, id_cliente, pais } = req.body;
+
+    const modulosList = modulos.map(m => `<li style="margin-bottom: 6px;">${m.title || m}</li>`).join('');
+
+    // Mapeo de países (puedes ajustar según tus necesidades)
+    const paisesMap = {
+      '1': 'México',
+      '2': 'Estados Unidos',
+      '3': 'Colombia'
+      // Agrega más países según sea necesario
+    };
+
+    const htmlContent = `
+    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 700px; margin: 0 auto; color: #e0e0e0; background-color: #0a0a0a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 32px; border: 1px solid #2a2a2a;">
+      <div style="text-align: center; margin-bottom: 32px;">
+        <h1 style="font-size: 26px; font-weight: 700; color: #9BBF5F; margin-bottom: 8px;">¡NUEVA COMPRA REALIZADA!</h1>
+        <p style="font-size: 16px; color: #b0b0b0;">Un cliente ha completado una compra en el sistema</p>
+      </div>
+
+      <div style="background-color: #121212; border-radius: 10px; padding: 24px; margin-bottom: 24px; border: 1px solid #2a2a2a;">
+        <h2 style="font-size: 20px; font-weight: 600; color: #ffffff; margin-bottom: 20px; display: flex; align-items: center;">
+          <svg style="width: 22px; height: 22px; margin-right: 10px; color: #9BBF5F;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"></path>
+          </svg>
+          Detalles de la compra
+        </h2>
+        
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Cliente:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${nombre}</p>
+          </div>
+
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Email:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${correo}</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Teléfono:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${telefono || 'No proporcionado'}</p>
+          </div>
+
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Empresa:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${empresa || 'No especificada'}</p>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">País:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${paisesMap[pais] || 'No especificado'}</p>
+          </div>
+
+          <div>
+            <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Monto total:</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">$${monto_pagado} MXN</p>
+          </div>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">ID de transacción PayPal:</p>
+          <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${paypal_id || 'No aplica'}</p>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Módulos adquiridos:</p>
+          <ul style="margin: 8px 0; font-size: 14px; color: #b0b0b0; padding-left: 20px; background-color: #1a1a1a; padding: 12px; border-radius: 6px; border-left: 3px solid #9BBF5F;">
+            ${modulosList}
+          </ul>
+        </div>
+
+        <div style="margin-bottom: 16px;">
+          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">ID de cliente:</p>
+          <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${id_cliente}</p>
+        </div>
+      </div>
+
+      <div style="text-align: center; margin-top: 24px;">
+        <a href="https://www.sudsolutions.mx/admin/compras/${id_cliente}" style="display: inline-block; background: linear-gradient(to right, #9BBF5F, #73963C); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(155, 191, 95, 0.3); margin: 0 10px;">
+          Ver compra en admin
+        </a>
+        <a href="mailto:${correo}" style="display: inline-block; background: linear-gradient(to right, #4A90E2, #357ABD); color: white; font-weight: 600; padding: 12px 24px; border-radius: 50px; text-decoration: none; transition: all 0.3s; box-shadow: 0 4px 15px rgba(74, 144, 226, 0.3); margin: 0 10px;">
+          Contactar al cliente
+        </a>
+      </div>
+
+      <p style="text-align: center; font-size: 12px; color: #666; margin-top: 32px;">
+        Notificación automática generada por el sistema de compras - ${new Date().toLocaleString()}
+      </p>
+    </div>
+    `;
+
+    const mailOptions = {
+      from: `"Notificaciones de Compra" <${process.env.EMAIL_USER}>`,
+      to: process.env.ADMIN_EMAIL, // Asegúrate de tener esta variable en tu .env
+      subject: `🚀 NUEVA COMPRA: ${nombre} - $${monto_pagado} MXN`,
+      html: htmlContent
+    };
+
+    await transporter.sendMail(mailOptions);
+    
+    res.status(200).json({ 
+      success: true,
+      message: 'Correo de notificación de compra al administrador enviado correctamente' 
+    });
+  } catch (error) {
+    console.error('Error enviando correo de notificación de compra al administrador:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error al enviar el correo de notificación de compra al administrador',
       error: error.message 
     });
   }

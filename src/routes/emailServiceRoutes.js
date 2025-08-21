@@ -4,7 +4,8 @@ const {
   enviarCorreoConfirmacionContacto,
   enviarCorreoNotificacionContactoAdmin,
   enviarCorreoPersonalizado,
-  enviarCorreoConfirmacionCompra
+  enviarCorreoConfirmacionCompra,
+  enviarCorreoNotificacionCompraAdmin // ← Añade esta importación
 } = require('../controllers/emailService');
 
 /**
@@ -29,11 +30,17 @@ router.post('/enviar-notificacion-admin', enviarCorreoNotificacionContactoAdmin)
 router.post('/send', enviarCorreoPersonalizado);
 
 /**
- * @route POST /api/contacto/enviar-confirmacion
- * @desc Envía correo de confirmación al cliente
+ * @route POST /api/compras/enviar-confirmacion-compra
+ * @desc Envía correo de confirmación al cliente por compra
  * @access Public
  */
 router.post('/enviar-confirmacion-compra', enviarCorreoConfirmacionCompra);
 
+/**
+ * @route POST /api/compras/enviar-notificacion-admin
+ * @desc Envía notificación al administrador sobre nueva compra
+ * @access Private
+ */
+router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraAdmin); // ← Añade esta nueva ruta
 
 module.exports = router;
