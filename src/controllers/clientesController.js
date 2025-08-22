@@ -67,9 +67,7 @@ exports.getById = async (req, res) => {
 
 exports.create = async (req, res) => {
   try {
-    // Procesar el campo 'pais' que viene del frontend (ej. "MX") a 'id_pais'
-    const id_pais = await getPaisIdByCode(req.body.pais);
-    
+    // Procesar el campo 'pais' que viene del frontend (ej. "MX") a 'id_pais'    
     const nuevoCliente = await createCliente({
       id_producto: req.body.id_producto, // Valor por defecto 4 si no viene
       id_pais: req.body.id_pais,
