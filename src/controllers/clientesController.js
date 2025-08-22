@@ -8,7 +8,8 @@ const {
   createCliente,
   updateCliente,
   deleteCliente,
-  getClienteByPaypalId
+  getClienteByPaypalId,
+  getClienteByUuid
 } = require('../models/clientesModel');
 
 exports.getAll = async (req, res) => {
@@ -65,25 +66,42 @@ exports.getById = async (req, res) => {
   }
 };
 
+// En tu función create, devuelve el UUID en la respuesta
 exports.create = async (req, res) => {
   try {
-    // Procesar el campo 'pais' que viene del frontend (ej. "MX") a 'id_pais'    
     const nuevoCliente = await createCliente({
-      id_producto: req.body.id_producto, // Valor por defecto 4 si no viene
+      id_producto: req.body.id_producto,
       id_pais: req.body.id_pais,
       nombre_cliente: req.body.nombre,
       telefono: req.body.telefono,
       correo: req.body.correo,
       empresa: req.body.empresa,
-      modulos: req.body.modulos, // Campo JSONB
-      fecha_contacto: req.body.fecha_contacto || new Date().toISOString(), // Fecha actual si no viene
-      id_estado_contacto: 2, // Valor por defecto 2
+      modulos: req.body.modulos,
+      fecha_contacto: req.body.fecha_contacto || new Date().toISOString(),
+      id_estado_contacto: 2,
       paypal_id: req.body.paypal_id,
       paypal_status: req.body.paypal_status,
       monto_pagado: req.body.monto_pagado
     });
     
-    res.status(201).json(nuevoCliente);
+    // Devuelve el UUID en la respuesta
+    res.status(201).json({
+      id: nuevoCliente.id_cliente,
+      uuid: nuevoCliente.uuid,  // Incluir el UUID en la respuesta
+      message: 'Cliente creado exitosamente'
+    });
+  } catch (error) {
+    res.status(500).json({ error: error.message });
+  }
+};
+
+exports.getByUuid = async (req, res) => {
+  try {
+    const cliente = await getClienteByUuid(req.params.uuid);
+    if (!cliente) {
+      return res.status(404).json({ error: 'Cliente no encontrado' });
+    }
+    res.json(cliente);
   } catch (error) {
     res.status(500).json({ error: error.message });
   }

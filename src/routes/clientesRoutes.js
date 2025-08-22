@@ -12,5 +12,6 @@ router.get('/paypal/:paypalId', clientesController.getByPaypalId); // ← CORREG
 router.post('/', clientesController.create);
 router.put('/:id', clientesController.update);
 router.delete('/:id', clientesController.delete);
+router.get('/uuid/:uuid', clientesController.getByUuid);
 
 module.exports = router;

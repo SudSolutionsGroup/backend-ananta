@@ -1,3 +1,4 @@
+const { v4: uuidv4 } = require('uuid');
 const pool = require('../config/db');
 
 const getAllClientes = async () => {
@@ -94,6 +95,8 @@ const getClienteById = async (id) => {
 };
 
 const createCliente = async (clienteData) => {
+  const uuid = uuidv4(); // Generar UUID único
+
   const query = {
     text: `
       INSERT INTO clientes(
@@ -108,9 +111,10 @@ const createCliente = async (clienteData) => {
         id_estado_contacto,
         paypal_id,
         paypal_status,
-        monto_pagado
+        monto_pagado,
+        uuid
       ) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) 
       RETURNING *
     `,
     values: [
@@ -126,10 +130,27 @@ const createCliente = async (clienteData) => {
       clienteData.paypal_id,
       clienteData.paypal_status,
       clienteData.monto_pagado,
+      uuid
     ]
   };
 
   const { rows } = await pool.query(query);
+  return rows[0];
+};
+
+const getClienteByUuid = async (uuid) => {
+  const { rows } = await pool.query(`
+    SELECT 
+      c.*,
+      p.nombre_producto,
+      pa.nombre_pais,
+      ec.nombre_estado_contacto
+    FROM clientes c
+    JOIN productos p ON c.id_producto = p.id_producto
+    JOIN paises pa ON c.id_pais = pa.id_pais
+    JOIN estado_contacto ec ON c.id_estado_contacto = ec.id_estado_contacto
+    WHERE c.uuid = $1
+  `, [uuid]);
   return rows[0];
 };
 
@@ -204,5 +225,7 @@ module.exports = {
   createCliente,
   updateCliente,
   deleteCliente,
-  getClienteByPaypalId
+  getClienteByPaypalId,
+  getClienteByUuid,
+  createCliente
 };
