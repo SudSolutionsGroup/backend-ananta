@@ -81,20 +81,19 @@ exports.create = async (req, res) => {
       id_estado_contacto: 2,
       paypal_id: req.body.paypal_id,
       paypal_status: req.body.paypal_status,
-      monto_pagado: req.body.monto_pagado
+      monto_pagado: req.body.monto_pagado,  // Asegúrate que esto sea numérico
+      mensaje: req.body.mensaje             // Esto será texto
     });
     
-    // Devuelve el UUID en la respuesta
     res.status(201).json({
       id: nuevoCliente.id_cliente,
-      uuid: nuevoCliente.uuid,  // Incluir el UUID en la respuesta
+      uuid: nuevoCliente.uuid,
       message: 'Cliente creado exitosamente'
     });
   } catch (error) {
     res.status(500).json({ error: error.message });
   }
 };
-
 exports.getByUuid = async (req, res) => {
   try {
     const cliente = await getClienteByUuid(req.params.uuid);

@@ -95,7 +95,7 @@ const getClienteById = async (id) => {
 };
 
 const createCliente = async (clienteData) => {
-  const uuid = uuidv4(); // Generar UUID único
+  const uuid = uuidv4();
 
   const query = {
     text: `
@@ -111,26 +111,28 @@ const createCliente = async (clienteData) => {
         id_estado_contacto,
         paypal_id,
         paypal_status,
-        monto_pagado,
+        monto_pagado, 
+        mensaje,  
         uuid
       ) 
-      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13) 
+      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14) 
       RETURNING *
     `,
     values: [
-      clienteData.id_producto || 4, // Valor por defecto 4
+      clienteData.id_producto || 4,
       clienteData.id_pais,
       clienteData.nombre_cliente,
       clienteData.telefono,
       clienteData.correo,
       clienteData.empresa,
-      JSON.stringify(clienteData.modulos || []), // Convertir a JSON string
-      clienteData.fecha_contacto || new Date().toISOString(), // Fecha actual si no viene
-      clienteData.id_estado_contacto || 2, // Valor por defecto 2
+      JSON.stringify(clienteData.modulos || []),
+      clienteData.fecha_contacto || new Date().toISOString(),
+      clienteData.id_estado_contacto || 2,
       clienteData.paypal_id,
       clienteData.paypal_status,
-      clienteData.monto_pagado,
-      uuid
+      clienteData.monto_pagado,  // Ahora en posición $12 (numérico)
+      clienteData.mensaje,       // Ahora en posición $13 (texto)
+      uuid                       // $14
     ]
   };
 
