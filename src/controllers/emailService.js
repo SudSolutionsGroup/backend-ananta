@@ -27,73 +27,397 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
     const productosMap = {
       '1': 'Ananta',
       '2': 'Dashcam IA',
-      '3': 'GPS'
+      '3': 'GPS',
+      '4': 'Socios'
     };
 
     const htmlContent = `
-    <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #e0e0e0; background-color: #0a0a0a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 32px; border: 1px solid #2a2a2a;">
-      <div style="text-align: center; margin-bottom: 32px;">
-        <h1 style="font-size: 24px; font-weight: 700; margin-bottom: 16px;">
-          ¡Gracias por contactarnos!
-        </h1>
-        <p style="font-size: 16px; color: #b0b0b0;">
-          <svg style="width: 18px; height: 18px; vertical-align: middle; margin-right: 8px; color: #9BBF5F;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"></path>
-          </svg>
-          Hemos recibido tu solicitud sobre ${productosMap[producto]} y pronto nos pondremos en contacto contigo.
-        </p>
-      </div>
-
-      <div style="background-color: #121212; border-radius: 10px; padding: 24px; margin-bottom: 24px; border: 1px solid #2a2a2a;">
-        <h2 style="font-size: 18px; font-weight: 600; color: #ffffff; margin-bottom: 16px; display: flex; align-items: center;">
-          <svg style="width: 20px; height: 20px; margin-right: 8px; color: #9BBF5F;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path>
-          </svg>
-          Detalles de tu contacto
-        </h2>
-        
-        <div style="margin-bottom: 16px;">
-          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Nombre:</p>
-          <p style="margin: 8px 0 16px; font-size: 14px; color: #b0b0b0; padding-left: 8px; border-left: 2px solid #9BBF5F;">${nombre}</p>
-        </div>
-
-        <div style="margin-bottom: 16px;">
-          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Producto de interés:</p>
-          <p style="margin: 8px 0 16px; font-size: 14px; color: #b0b0b0; padding-left: 8px; border-left: 2px solid #9BBF5F;">${productosMap[producto]}</p>
-        </div>
-
-        <div style="margin-bottom: 8px;">
-          <p style="margin: 0; font-weight: 600; color: #9BBF5F;">Mensaje:</p>
-          <div style="margin: 8px 0; font-size: 14px; color: #b0b0b0; background-color: #1a1a1a; padding: 12px; border-radius: 6px; border-left: 3px solid #9BBF5F;">
-            ${mensaje.replace(/\n/g, '<br>')}
-          </div>
-        </div>
-      </div>
-
-      <div style="background-color: #121212; border-radius: 10px; padding: 16px; margin-bottom: 24px; border-left: 4px solid #9BBF5F; border: 1px solid #2a2a2a;">
-        <h3 style="font-size: 16px; font-weight: 600; color: #ffffff; margin-bottom: 8px; display: flex; align-items: center;">
-          <svg style="width: 18px; height: 18px; margin-right: 8px; color: #9BBF5F;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path>
-          </svg>
-          ¿Qué esperar ahora?
-        </h3>
-        <p style="font-size: 14px; color: #b0b0b0; margin-bottom: 8px;">Nuestro equipo de ventas revisará tu solicitud y te contactará en un plazo máximo de 24 horas hábiles.</p>
-        <p style="font-size: 14px; color: #b0b0b0;">Si necesitas asistencia inmediata, por favor llámanos al +52 55 1234 5678.</p>
-      </div>
-
-      <p style="text-align: center; font-size: 12px; color: #666; margin-top: 24px;">
-        <svg style="width: 14px; height: 14px; vertical-align: middle; margin-right: 6px;" fill="none" stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
-        </svg>
-        Este es un correo automático, por favor no respondas.
-      </p>
-    </div>
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Ananta ERP - Descubre todas nuestras herramientas</title>
+        <style>
+            /* Reset y base styles para email */
+            body, table, td, p, a, li, blockquote {
+                -webkit-text-size-adjust: 100%;
+                -ms-text-size-adjust: 100%;
+            }
+            
+            table, td {
+                mso-table-lspace: 0pt;
+                mso-table-rspace: 0pt;
+            }
+            
+            img {
+                -ms-interpolation-mode: bicubic;
+                border: 0;
+                height: auto;
+                line-height: 100%;
+                outline: none;
+                text-decoration: none;
+            }
+            
+            body {
+                margin: 0 !important;
+                padding: 0 !important;
+                background-color: #f4f4f4;
+                font-family: 'Arial', 'Helvetica', sans-serif;
+            }
+            
+            .email-container {
+                max-width: 600px;
+                margin: 0 auto;
+                background-color: #ffffff;
+            }
+            
+            .header {
+                background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+                padding: 30px 20px;
+                text-align: center;
+            }
+            
+            .logo-section {
+                margin-bottom: 15px;
+            }
+            
+            .logo-img {
+                max-width: 180px;
+                height: auto;
+                display: block;
+                margin: 0 auto;
+            }
+            
+            .tagline {
+                color: #ffffff;
+                font-size: 16px;
+                margin: 10px 0 0 0;
+                opacity: 0.95;
+            }
+            
+            .content {
+                padding: 40px 30px;
+            }
+            
+            .greeting {
+                font-size: 18px;
+                color: #333333;
+                margin-bottom: 25px;
+                line-height: 1.5;
+            }
+            
+            .video-section {
+                background: linear-gradient(135deg, #1a237e 0%, #3949ab 100%);
+                border-radius: 15px;
+                padding: 30px;
+                text-align: center;
+                margin: 30px 0;
+                box-shadow: 0 8px 25px rgba(26, 35, 126, 0.3);
+            }
+            
+            .video-title {
+                color: #ffffff;
+                font-size: 24px;
+                font-weight: bold;
+                margin-bottom: 15px;
+            }
+            
+            .video-description {
+                color: #ffffff;
+                font-size: 16px;
+                margin-bottom: 25px;
+                opacity: 0.95;
+                line-height: 1.5;
+            }
+            
+            .video-button {
+                display: inline-block;
+                background-color: #75963d;
+                color: #ffffff !important;
+                text-decoration: none;
+                padding: 15px 35px;
+                border-radius: 50px;
+                font-size: 18px;
+                font-weight: bold;
+                box-shadow: 0 6px 20px rgba(117, 150, 61, 0.4);
+                transition: all 0.3s ease;
+            }
+            
+            .video-button:hover {
+                background-color: #658537;
+                transform: translateY(-2px);
+            }
+            
+            .features-section {
+                margin: 40px 0;
+            }
+            
+            .features-title {
+                font-size: 22px;
+                color: #333333;
+                text-align: center;
+                margin-bottom: 25px;
+                font-weight: bold;
+            }
+            
+            .features-grid {
+                display: table;
+                width: 100%;
+            }
+            
+            .feature-row {
+                display: table-row;
+            }
+            
+            .feature-item {
+                display: table-cell;
+                width: 50%;
+                padding: 8px 10px;
+                vertical-align: top;
+            }
+            
+            .feature-text {
+                font-size: 14px;
+                color: #555555;
+                line-height: 1.4;
+                position: relative;
+                padding-left: 20px;
+            }
+            
+            .feature-text:before {
+                content: "✓";
+                position: absolute;
+                left: 0;
+                color: #1a237e;
+                font-weight: bold;
+                font-size: 16px;
+            }
+            
+            .cta-section {
+                background-color: #f8f9fa;
+                border-radius: 10px;
+                padding: 25px;
+                text-align: center;
+                margin: 30px 0;
+            }
+            
+            .cta-title {
+                font-size: 20px;
+                color: #333333;
+                margin-bottom: 15px;
+                font-weight: bold;
+            }
+            
+            .cta-text {
+                font-size: 16px;
+                color: #666666;
+                margin-bottom: 20px;
+                line-height: 1.5;
+            }
+            
+            .contact-button {
+                display: inline-block;
+                background-color: #75963d;
+                color: #ffffff !important;
+                text-decoration: none;
+                padding: 12px 30px;
+                border-radius: 25px;
+                font-size: 16px;
+                font-weight: bold;
+            }
+            
+            .footer {
+                background-color: #333333;
+                padding: 25px;
+                text-align: center;
+            }
+            
+            .footer-text {
+                color: #ffffff;
+                font-size: 14px;
+                margin: 5px 0;
+            }
+            
+            .footer-link {
+                color: #3949ab;
+                text-decoration: none;
+            }
+            
+            .social-links {
+                margin-top: 15px;
+            }
+            
+            .social-links a {
+                display: inline-block;
+                margin: 0 10px;
+                color: #3949ab;
+                text-decoration: none;
+                font-size: 14px;
+            }
+            
+            /* Mobile responsiveness */
+            @media screen and (max-width: 600px) {
+                .content {
+                    padding: 25px 20px;
+                }
+                
+                .video-section {
+                    padding: 20px;
+                }
+                
+                .video-title {
+                    font-size: 20px;
+                }
+                
+                .features-grid {
+                    display: block;
+                }
+                
+                .feature-item {
+                    display: block;
+                    width: 100%;
+                    padding: 5px 0;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <table role="presentation" cellspacing="0" cellpadding="0" border="0" width="100%">
+            <tr>
+                <td>
+                    <div class="email-container">
+                        <!-- Header -->
+                        <div class="header">
+                            <div class="logo-section">
+                                <img src="https://www.sudsolutions.mx/img/LOGOANANTA.png" alt="Ananta ERP" class="logo-img">
+                                <p class="tagline">Software ERP y Plataforma Madre</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Content -->
+                        <div class="content">
+                            <p class="greeting">
+                                <strong>¡Hola ${nombre}!</strong><br><br>
+                                Gracias por tu interés en <strong>Ananta ERP</strong> y específicamente en nuestro producto <strong>${productosMap[producto]}</strong>. Sabemos que estás buscando la mejor solución para optimizar las operaciones de tu empresa, y queremos mostrarte exactamente cómo Ananta puede transformar tu negocio.
+                            </p>
+                            
+                            <!-- Video Section -->
+                            <div class="video-section">
+                                <h2 class="video-title">🎥 Descubre Ananta en Acción</h2>
+                                <p class="video-description">
+                                    Hemos preparado un video completo que explica todas las herramientas de Ananta y cómo pueden resolver los desafíos específicos de tu empresa.
+                                </p>
+                                <a href="https://youtu.be/j5GzXrKZIwA" class="video-button">
+                                    ▶ Ver Video Completo
+                                </a>
+                            </div>
+                            
+                            <!-- Features Section -->
+                            <div class="features-section">
+                                <h3 class="features-title">🚀 Lo que verás en el video:</h3>
+                                <div class="features-grid">
+                                    <div class="feature-row">
+                                        <div class="feature-item">
+                                            <p class="feature-text">Sistema completo de facturación electrónica</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <p class="feature-text">Gestión inteligente de inventarios</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature-row">
+                                        <div class="feature-item">
+                                            <p class="feature-text">Punto de venta integrado</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <p class="feature-text">Control de flotillas en tiempo real</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature-row">
+                                        <div class="feature-item">
+                                            <p class="feature-text">CRM avanzado para ventas</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <p class="feature-text">Dashcam IA y monitoreo activo</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature-row">
+                                        <div class="feature-item">
+                                            <p class="feature-text">Gestión de mantenimientos</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <p class="feature-text">Arrendamiento de activos y bodegas</p>
+                                        </div>
+                                    </div>
+                                    <div class="feature-row">
+                                        <div class="feature-item">
+                                            <p class="feature-text">Control de combustible y neumáticos</p>
+                                        </div>
+                                        <div class="feature-item">
+                                            <p class="feature-text">Checklists digitalizados personalizables</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <!-- Benefit Highlight Section -->
+                            <div class="cta-section">
+                                <h3 style="font-size: 24px; color: #75963d; margin-bottom: 10px; font-weight: bold;">⭐ Beneficio Exclusivo</h3>
+                                <p style="font-size: 18px; color: #1a237e; margin-bottom: 0; font-weight: bold; text-transform: uppercase; letter-spacing: 0.5px;">
+                                    ¡Capacitación ilimitada incluida sin costo adicional!
+                                </p>
+                            </div>
+                            
+                            <!-- CTA Section -->
+                            <div class="cta-section">
+                                <h3 class="cta-title">💡 ¿Listo para ver Ananta en tu empresa?</h3>
+                                <p class="cta-text">
+                                    Después de ver el video, chatea directamente con uno de nuestros asesores de ventas para resolver todas tus dudas y agendar una demostración personalizada.
+                                </p>
+                                <a href="https://wa.me/9932779253?text=Vi%20el%20v%C3%ADdeo%20de%20Ananta%20ERP%20por%20correo%20y%20me%20quiero%20una%20cotizaci%C3%B3n" class="contact-button">
+                                    💬 Chatear con Asesor
+                                </a>
+                            </div>
+                            
+                            <p style="font-size: 16px; color: #666666; line-height: 1.6; margin-top: 30px;">
+                                En <strong>Sud Solutions</strong>, creemos que tu empresa merece la mejor tecnología. Si no tenemos la herramienta que necesitas... <strong>¡la desarrollamos!</strong>
+                            </p>
+                            
+                            <p style="font-size: 16px; color: #666666; line-height: 1.6; margin-top: 20px;">
+                                Saludos cordiales,<br>
+                                <strong>Equipo Sud Solutions</strong><br>
+                                <em>Ananta ERP - Tu plataforma madre</em>
+                            </p>
+                        </div>
+                        
+                        <!-- Footer -->
+                        <div class="footer">
+                            <p class="footer-text">
+                                <strong>Sud Solutions</strong> - Ananta ERP
+                            </p>
+                            <p class="footer-text">
+                                <a href="https://www.sudsolutions.mx" class="footer-link">www.sudsolutions.mx</a> | 
+                                <a href="https://www.sudsolutions.co" class="footer-link">www.sudsolutions.co</a>
+                            </p>
+                            <div class="social-links">
+                                <a href="https://www.linkedin.com/company/sud-solutions-sa-de-cv">LinkedIn</a> |
+                                <a href="https://www.facebook.com/SudSolutions">Facebook</a> |
+                                <a href="https://www.youtube.com/@sudsolutions5163?si=Lwz0X5vv5TqZfTyo">YouTube</a> |
+                                <a href="https://www.instagram.com/sud_solutions">Instagram</a>
+                            </div>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+        </table>
+    </body>
+    </html>
     `;
 
     const mailOptions = {
       from: `"Contacto Ananta" <${process.env.EMAIL_USER}>`,
       to: correo,
-      subject: 'Confirmación de contacto - Ananta',
+      subject: 'Descubre Ananta ERP - La solución completa para tu empresa',
       html: htmlContent
     };
 
