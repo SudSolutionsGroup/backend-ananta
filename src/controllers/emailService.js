@@ -28,7 +28,8 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
       '1': 'Ananta',
       '2': 'Dashcam IA',
       '3': 'GPS',
-      '4': 'Socios'
+      '4': 'Pymes',
+      '5': 'Socios'
     };
 
     const htmlContent = `
