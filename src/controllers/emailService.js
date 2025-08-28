@@ -452,7 +452,9 @@ exports.enviarCorreoNotificacionContactoAdmin = async (req, res) => {
     const productosMap = {
       '1': 'Ananta',
       '2': 'Dashcam IA',
-      '3': 'GPS'
+      '3': 'GPS',
+      '4': 'Pymes',
+      '5': 'Socios'
     };
 
     const paisesMap = {
