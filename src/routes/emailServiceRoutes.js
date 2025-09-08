@@ -5,8 +5,9 @@ const {
   enviarCorreoNotificacionContactoAdmin,
   enviarCorreoPersonalizado,
   enviarCorreoConfirmacionCompra,
-  enviarCorreoNotificacionCompraAdmin // ← Añade esta importación
-} = require('../controllers/emailService');
+  enviarCorreoNotificacionCompraAdmin,
+  enviarCorreoHTMLPersonalizado // ← Añade esta importación
+} = require('../controllers/emailService'); // Asegúrate de que este path sea correcto
 
 /**
  * @route POST /api/contacto/enviar-confirmacion
@@ -41,6 +42,13 @@ router.post('/enviar-confirmacion-compra', enviarCorreoConfirmacionCompra);
  * @desc Envía notificación al administrador sobre nueva compra
  * @access Private
  */
-router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraAdmin); // ← Añade esta nueva ruta
+router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraAdmin);
+
+/**
+ * @route POST /api/email/send-custom-html
+ * @desc Envía correo con HTML personalizado (para contenido de IA)
+ * @access Public
+ */
+router.post('/send-custom-html', enviarCorreoHTMLPersonalizado); // ← Añade esta nueva ruta
 
 module.exports = router;

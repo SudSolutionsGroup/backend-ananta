@@ -857,3 +857,55 @@ exports.enviarCorreoNotificacionCompraAdmin = async (req, res) => {
     });
   }
 };
+
+/**
+ * @desc Envía un correo con HTML personalizado (para contenido generado por IA)
+ * @route POST /api/email/send-custom-html
+ * @access Private
+ */
+exports.enviarCorreoHTMLPersonalizado = async (req, res) => {
+  try {
+    const { to, subject, htmlContent, clienteId, nombreCliente } = req.body;
+
+    // Validación básica
+    if (!to || !subject || !htmlContent) {
+      return res.status(400).json({
+        success: false,
+        message: 'Faltan campos requeridos: to, subject o htmlContent'
+      });
+    }
+
+    // Opcional: agregar tracking o información del cliente al HTML
+    const htmlConTracking = `
+      ${htmlContent}
+      <div style="display: none;">
+        <p>Enviado a: ${to}</p>
+        <p>Cliente ID: ${clienteId || 'No especificado'}</p>
+        <p>Nombre: ${nombreCliente || 'No especificado'}</p>
+        <p>Fecha: ${new Date().toISOString()}</p>
+      </div>
+    `;
+
+    const mailOptions = {
+      from: `"Equipo de Soporte" <${process.env.EMAIL_USER}>`,
+      to: to,
+      subject: subject,
+      html: htmlConTracking,
+      text: 'Este correo contiene contenido HTML. Si no puedes verlo, por favor abre tu cliente de correo con soporte HTML.' // Fallback
+    };
+
+    await transporter.sendMail(mailOptions);
+    
+    res.status(200).json({ 
+      success: true,
+      message: 'Correo con HTML personalizado enviado correctamente'
+    });
+  } catch (error) {
+    console.error('Error enviando correo HTML personalizado:', error);
+    res.status(500).json({ 
+      success: false,
+      message: 'Error al enviar el correo con HTML personalizado',
+      error: error.message 
+    });
+  }
+};
