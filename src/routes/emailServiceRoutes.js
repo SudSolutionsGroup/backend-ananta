@@ -6,7 +6,9 @@ const {
   enviarCorreoPersonalizado,
   enviarCorreoConfirmacionCompra,
   enviarCorreoNotificacionCompraAdmin,
-  enviarCorreoHTMLPersonalizado // ← Añade esta importación
+  enviarCorreoHTMLPersonalizado,
+  trackEmailOpen,
+  verificarEstadoEmail
 } = require('../controllers/emailService'); // Asegúrate de que este path sea correcto
 
 /**
@@ -17,7 +19,7 @@ const {
 router.post('/enviar-confirmacion', enviarCorreoConfirmacionContacto);
 
 /**
- * @route POST /api/contacto/enviar-notificacion-admin
+ * @route POST /api/contactozzz/enviar-notificacion-admin
  * @desc Envía notificación al administrador sobre nuevo contacto
  * @access Private
  */
@@ -50,5 +52,9 @@ router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraA
  * @access Public
  */
 router.post('/send-custom-html', enviarCorreoHTMLPersonalizado); // ← Añade esta nueva ruta
+
+// Nuevas rutas de tracking
+router.get('/email/track/:emailId', trackEmailOpen);
+router.get('/email/status/:emailId', verificarEstadoEmail);
 
 module.exports = router;
