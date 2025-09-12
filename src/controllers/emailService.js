@@ -1,5 +1,10 @@
 const nodemailer = require('nodemailer');
 require('dotenv').config();
+const { v4: uuidv4 } = require('uuid');
+const { 
+  guardarRegistroEmail, 
+  registrarAperturaEmail 
+} = require('../models/EmailTracking');
 
 const transporter = nodemailer.createTransport({
   host: 'colombia.sudsolutions.mx', // ← Servidor SMTP
@@ -13,6 +18,40 @@ const transporter = nodemailer.createTransport({
     rejectUnauthorized: false
   }
 });
+
+// Función para generar pixel de tracking
+const generarPixelSeguimiento = (emailId) => {
+  const baseUrl = process.env.API_URL || 'http://localhost:3000';
+  return `<img src="${baseUrl}/api/email/track/${emailId}" 
+          width="1" height="1" style="display:none; border:0;" alt=""/>`;
+};
+
+// Endpoint de tracking
+exports.trackEmailOpen = async (req, res) => {
+  try {
+    const { emailId } = req.params;
+    
+    // Registrar la apertura en la base de datos
+    await registrarAperturaEmail(emailId);
+    
+    // Devolver un pixel transparente 1x1
+    res.setHeader('Content-Type', 'image/png');
+    res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
+    res.setHeader('Pragma', 'no-cache');
+    res.setHeader('Expires', '0');
+    
+    const pixel = Buffer.from(
+      'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=',
+      'base64'
+    );
+    
+    res.send(pixel);
+  } catch (error) {
+    console.error('Error en tracking:', error);
+    res.status(500).send('Error');
+  }
+};
+
 
 /**
  * @desc Envía un correo de confirmación al cliente que ha hecho contacto
@@ -32,7 +71,10 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
       '5': 'Socios'
     };
 
-    const htmlContent = `
+    // Generar ID único para el tracking
+    const emailId = uuidv4();
+
+    let htmlContent = `
     <!DOCTYPE html>
     <html lang="es">
     <head>
@@ -415,18 +457,31 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
     </html>
     `;
 
+     // Agregar el pixel de tracking antes de cerrar el body
+    htmlContent = htmlContent.replace(
+      '</body>',
+      `${generarPixelSeguimiento(emailId)}</body>`
+    );
+
     const mailOptions = {
       from: `"Contacto Ananta" <${process.env.EMAIL_USER}>`,
       to: correo,
       subject: 'Descubre Ananta ERP - La solución completa para tu empresa',
-      html: htmlContent
+      html: htmlContent,
+      headers: {
+        'X-Email-ID': emailId
+      }
     };
+
+    // Guardar en base de datos antes de enviar
+    await guardarRegistroEmail(emailId, correo, 'confirmacion_contacto');
 
     await transporter.sendMail(mailOptions);
     
     res.status(200).json({ 
       success: true,
-      message: 'Correo de confirmación enviado correctamente' 
+      message: 'Correo de confirmación enviado correctamente',
+      emailId: emailId // Opcional: devolver el ID para testing
     });
   } catch (error) {
     console.error('Error enviando correo de confirmación:', error);
@@ -438,6 +493,31 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
   }
 };
 
+// Función para verificar estado de email
+exports.verificarEstadoEmail = async (req, res) => {
+  try {
+    const { emailId } = req.params;
+    const estadisticas = await obtenerEstadisticasEmail(emailId);
+    
+    if (!estadisticas) {
+      return res.status(404).json({
+        success: false,
+        message: 'Email no encontrado'
+      });
+    }
+    
+    res.status(200).json({
+      success: true,
+      data: estadisticas
+    });
+  } catch (error) {
+    console.error('Error verificando estado:', error);
+    res.status(500).json({
+      success: false,
+      message: 'Error al verificar estado del email'
+    });
+  }
+};
 
 /**
  * @desc Envía un correo de notificación al administrador sobre un nuevo contacto
