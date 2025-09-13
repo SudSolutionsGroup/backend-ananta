@@ -9,7 +9,31 @@ const pool = new Pool({
   port: process.env.DB_PORT,
 });
 
+// Crear la tabla (ejecutar una sola vez)
+const createEmailTrackingTable = async () => {
+  const query = `
+    CREATE TABLE IF NOT EXISTS email_tracking (
+      id SERIAL PRIMARY KEY,
+      email_id UUID UNIQUE NOT NULL,
+      destinatario VARCHAR(255) NOT NULL,
+      tipo VARCHAR(100) NOT NULL,
+      enviado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+      abierto_el TIMESTAMP NULL,
+      contador_aperturas INTEGER DEFAULT 0,
+      estado VARCHAR(20) DEFAULT 'enviado'
+    )
+  `;
+  
+  try {
+    await pool.query(query);
+    console.log('Tabla email_tracking creada/verificada');
+  } catch (error) {
+    console.error('Error creando tabla:', error);
+  }
+};
 
+// Llamar para crear la tabla al iniciar
+createEmailTrackingTable();
 
 // Guardar registro de email enviado
 const guardarRegistroEmail = async (emailId, destinatario, tipo) => {
