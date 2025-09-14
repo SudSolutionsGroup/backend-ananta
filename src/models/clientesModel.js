@@ -222,6 +222,7 @@ const getClienteByPaypalId = async (paypalId) => {
   return rows[0];
 };
 
+
 module.exports = {
   getAllClientes,
   getAnantaClientes,
