@@ -1,92 +1,119 @@
-const { Pool } = require('pg');
-require('dotenv').config();
+const pool = require('../config/db');
 
-const pool = new Pool({
-  user: process.env.DB_USER,
-  host: process.env.DB_HOST,
-  database: process.env.DB_NAME,
-  password: process.env.DB_PASSWORD,
-  port: process.env.DB_PORT,
-});
-
-// Crear la tabla (ejecutar una sola vez)
+// Crear tabla de tracking (ejecutar una sola vez)
 const createEmailTrackingTable = async () => {
-  const query = `
-    CREATE TABLE IF NOT EXISTS email_tracking (
-      id SERIAL PRIMARY KEY,
-      email_id UUID UNIQUE NOT NULL,
-      destinatario VARCHAR(255) NOT NULL,
-      tipo VARCHAR(100) NOT NULL,
-      enviado_el TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-      abierto_el TIMESTAMP NULL,
-      contador_aperturas INTEGER DEFAULT 0,
-      estado VARCHAR(20) DEFAULT 'enviado'
-    )
-  `;
-  
   try {
+    const query = `
+      CREATE TABLE IF NOT EXISTS email_tracking (
+        id SERIAL PRIMARY KEY,
+        email_id VARCHAR(255) NOT NULL,
+        recipient_email VARCHAR(255) NOT NULL,
+        subject TEXT,
+        sent_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+        opened_at TIMESTAMP NULL,
+        opened_count INTEGER DEFAULT 0,
+        user_agent TEXT,
+        ip_address VARCHAR(45),
+        cliente_id INTEGER,
+        tracking_pixel_url VARCHAR(500) NOT NULL,
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+      
+      CREATE INDEX IF NOT EXISTS idx_email_tracking_email_id ON email_tracking(email_id);
+      CREATE INDEX IF NOT EXISTS idx_email_tracking_recipient ON email_tracking(recipient_email);
+    `;
     await pool.query(query);
-    console.log('Tabla email_tracking creada/verificada');
+    console.log('Tabla email_tracking creada/existe');
   } catch (error) {
-    console.error('Error creando tabla:', error);
+    console.error('Error creando tabla email_tracking:', error);
   }
 };
 
-// Llamar para crear la tabla al iniciar
+// Inicializar la tabla
 createEmailTrackingTable();
 
-// Guardar registro de email enviado
-const guardarRegistroEmail = async (emailId, destinatario, tipo) => {
-  const query = `
-    INSERT INTO email_tracking (email_id, destinatario, tipo)
-    VALUES ($1, $2, $3)
-    ON CONFLICT (email_id) DO NOTHING
-  `;
-  
+// Registrar envío de email
+exports.registrarEnvioEmail = async (emailData) => {
   try {
-    await pool.query(query, [emailId, destinatario, tipo]);
+    const { email_id, recipient_email, subject, cliente_id, tracking_pixel_url } = emailData;
+    
+    const query = `
+      INSERT INTO email_tracking (email_id, recipient_email, subject, cliente_id, tracking_pixel_url)
+      VALUES ($1, $2, $3, $4, $5)
+      RETURNING *
+    `;
+    
+    const values = [email_id, recipient_email, subject, cliente_id, tracking_pixel_url];
+    const result = await pool.query(query, values);
+    return result.rows[0];
   } catch (error) {
-    console.error('Error guardando registro email:', error);
+    console.error('Error registrando envío de email:', error);
+    throw error;
   }
 };
 
 // Registrar apertura de email
-const registrarAperturaEmail = async (emailId) => {
-  const query = `
-    UPDATE email_tracking 
-    SET 
-      abierto_el = COALESCE(abierto_el, CURRENT_TIMESTAMP),
-      contador_aperturas = contador_aperturas + 1,
-      estado = 'abierto'
-    WHERE email_id = $1
-    RETURNING *
-  `;
-  
+exports.registrarAperturaEmail = async (email_id, user_agent, ip_address) => {
   try {
-    const result = await pool.query(query, [emailId]);
+    const query = `
+      UPDATE email_tracking 
+      SET opened_at = CASE WHEN opened_at IS NULL THEN CURRENT_TIMESTAMP ELSE opened_at END,
+          opened_count = opened_count + 1,
+          user_agent = COALESCE(user_agent, $2),
+          ip_address = COALESCE(ip_address, $3)
+      WHERE email_id = $1
+      RETURNING *
+    `;
+    
+    const values = [email_id, user_agent, ip_address];
+    const result = await pool.query(query, values);
     return result.rows[0];
   } catch (error) {
-    console.error('Error registrando apertura:', error);
-    return null;
+    console.error('Error registrando apertura de email:', error);
+    throw error;
   }
 };
 
-// Obtener estadísticas de email
-const obtenerEstadisticasEmail = async (emailId) => {
-  const query = 'SELECT * FROM email_tracking WHERE email_id = $1';
-  
+// Obtener estadísticas de tracking
+exports.obtenerEstadisticasEmail = async (email_id = null) => {
   try {
-    const result = await pool.query(query, [emailId]);
+    let query = `
+      SELECT 
+        COUNT(*) as total_enviados,
+        COUNT(opened_at) as total_abiertos,
+        ROUND(COUNT(opened_at) * 100.0 / NULLIF(COUNT(*), 0), 2) as tasa_apertura,
+        AVG(opened_count) as promedio_aperturas
+      FROM email_tracking
+    `;
+    
+    const values = [];
+    
+    if (email_id) {
+      query += ` WHERE email_id = $1`;
+      values.push(email_id);
+    }
+    
+    const result = await pool.query(query, values);
     return result.rows[0];
   } catch (error) {
     console.error('Error obteniendo estadísticas:', error);
-    return null;
+    throw error;
   }
 };
 
-module.exports = {
-  pool,
-  guardarRegistroEmail,
-  registrarAperturaEmail,
-  obtenerEstadisticasEmail
+// Obtener tracking por email específico
+exports.obtenerTrackingPorEmail = async (email_id) => {
+  try {
+    const query = `
+      SELECT * FROM email_tracking 
+      WHERE email_id = $1 
+      ORDER BY sent_at DESC
+    `;
+    
+    const result = await pool.query(query, [email_id]);
+    return result.rows;
+  } catch (error) {
+    console.error('Error obteniendo tracking por email:', error);
+    throw error;
+  }
 };

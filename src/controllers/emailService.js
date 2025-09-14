@@ -1,5 +1,7 @@
 const nodemailer = require('nodemailer');
 require('dotenv').config();
+const { registrarEnvioEmail, registrarAperturaEmail } = require('../models/EmailTracking');
+const crypto = require('crypto');
 
 const transporter = nodemailer.createTransport({
   host: 'colombia.sudsolutions.mx', // ← Servidor SMTP
@@ -14,6 +16,15 @@ const transporter = nodemailer.createTransport({
   }
 });
 
+// Generar ID único para tracking
+const generarEmailId = () => {
+  return crypto.randomUUID ? crypto.randomUUID() : crypto.randomBytes(16).toString('hex');
+};
+
+// Función para crear pixel tracker
+const crearPixelTracker = (email_id) => {
+  return `http://localhost:3000/api/contacto/track/${email_id}/pixel.gif`;
+};
 /**
  * @desc Envía un correo de confirmación al cliente que ha hecho contacto
  * @route POST /api/contacto/enviar-confirmacion
@@ -21,7 +32,20 @@ const transporter = nodemailer.createTransport({
  */
 exports.enviarCorreoConfirmacionContacto = async (req, res) => {
   try {
-    const { nombre, correo, producto, mensaje } = req.body;
+    const { nombre, correo, producto, mensaje, id_cliente } = req.body;
+
+    // Generar ID único para tracking
+    const email_id = generarEmailId();
+    const tracking_pixel = crearPixelTracker(email_id);
+
+    // Registrar el envío en la base de datos
+    await registrarEnvioEmail({
+      email_id,
+      recipient_email: correo,
+      subject: 'Descubre Ananta ERP - La solución completa para tu empresa',
+      cliente_id: id_cliente || null,
+      tracking_pixel_url: tracking_pixel
+    });
 
     // Mapeo de productos
     const productosMap = {
@@ -415,28 +439,35 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
     </html>
     `;
 
+      // Agregar el pixel tracker al HTML del correo
+    const htmlConTracking = htmlContent + `
+      <img src="${tracking_pixel}" width="1" height="1" style="display:none;" alt=""/>
+    `;
+
     const mailOptions = {
       from: `"Contacto Ananta" <${process.env.EMAIL_USER}>`,
       to: correo,
       subject: 'Descubre Ananta ERP - La solución completa para tu empresa',
-      html: htmlContent
+      html: htmlConTracking
     };
 
     await transporter.sendMail(mailOptions);
     
-    res.status(200).json({ 
+    res.status(200).json({  
       success: true,
-      message: 'Correo de confirmación enviado correctamente' 
+      message: 'Correo de confirmación enviado correctamente',
+      email_id: email_id // Opcional: devolver el ID para tracking
     });
   } catch (error) {
     console.error('Error enviando correo de confirmación:', error);
-    res.status(500).json({ 
+    res.status(500).json({  
       success: false,
       message: 'Error al enviar el correo de confirmación',
-      error: error.message 
+      error: error.message  
     });
   }
 };
+
 
 
 /**
@@ -907,5 +938,52 @@ exports.enviarCorreoHTMLPersonalizado = async (req, res) => {
       message: 'Error al enviar el correo con HTML personalizado',
       error: error.message 
     });
+  }
+};
+
+/**
+ * @desc Tracking de apertura de emails (pixel invisible)
+ * @route GET /api/email/track/:email_id/pixel.gif
+ * @access Public
+ */
+exports.trackEmailApertura = async (req, res) => {
+  try {
+    const { email_id } = req.params;
+    const user_agent = req.get('User-Agent');
+    const ip_address = req.ip || req.connection.remoteAddress;
+
+    // Registrar la apertura
+    await registrarAperturaEmail(email_id, user_agent, ip_address);
+
+    // Devolver un pixel GIF transparente de 1x1
+    const pixel = Buffer.from(
+      'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      'base64'
+    );
+
+    res.writeHead(200, {
+      'Content-Type': 'image/gif',
+      'Content-Length': pixel.length,
+      'Cache-Control': 'no-cache, no-store, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0'
+    });
+
+    res.end(pixel);
+  } catch (error) {
+    console.error('Error en tracking de email:', error);
+    
+    // Aún así devolver el pixel aunque falle el tracking
+    const pixel = Buffer.from(
+      'R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7',
+      'base64'
+    );
+    
+    res.writeHead(200, {
+      'Content-Type': 'image/gif',
+      'Content-Length': pixel.length
+    });
+    
+    res.end(pixel);
   }
 };

@@ -7,11 +7,13 @@ const getAllClientes = async () => {
       c.*,
       p.nombre_producto,
       pa.nombre_pais,
-      ec.nombre_estado_contacto
+      ec.nombre_estado_contacto,
+      e.opened_at
     FROM clientes c
     JOIN productos p ON c.id_producto = p.id_producto
     JOIN paises pa ON c.id_pais = pa.id_pais
     JOIN estado_contacto ec ON c.id_estado_contacto = ec.id_estado_contacto
+    JOIN email_tracking e ON c.id_cliente = e.cliente_id
   `);
   return rows;
 };
@@ -84,11 +86,14 @@ const getClienteById = async (id) => {
       c.*,
       p.nombre_producto,
       pa.nombre_pais,
-      ec.nombre_estado_contacto
+      ec.nombre_estado_contacto,
+      e.*,
+      e.opened_at
     FROM clientes c
     JOIN productos p ON c.id_producto = p.id_producto
     JOIN paises pa ON c.id_pais = pa.id_pais
     JOIN estado_contacto ec ON c.id_estado_contacto = ec.id_estado_contacto
+    JOIN email_tracking e ON c.id_cliente = e.cliente_id
     WHERE id_cliente = $1
   `, [id]);
   return rows[0];

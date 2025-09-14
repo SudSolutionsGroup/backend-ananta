@@ -6,9 +6,14 @@ const {
   enviarCorreoPersonalizado,
   enviarCorreoConfirmacionCompra,
   enviarCorreoNotificacionCompraAdmin,
-  enviarCorreoHTMLPersonalizado // ← Añade esta importación
+  enviarCorreoHTMLPersonalizado, // ← Añade esta importación
+  trackEmailApertura
 } = require('../controllers/emailService'); // Asegúrate de que este path sea correcto
+const { obtenerEstadisticasTracking, obtenerTrackingDetallado } = require('../controllers/trackingController');
 
+// Rutas de tracking
+router.get('/stats', obtenerEstadisticasTracking);
+router.get('/tracking/:email_id', obtenerTrackingDetallado);
 /**
  * @route POST /api/contacto/enviar-confirmacion
  * @desc Envía correo de confirmación al cliente
@@ -50,5 +55,10 @@ router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraA
  * @access Public
  */
 router.post('/send-custom-html', enviarCorreoHTMLPersonalizado); // ← Añade esta nueva ruta
+
+router.get('/track/:email_id/pixel.gif', trackEmailApertura);
+
+router.get('/stats', obtenerEstadisticasTracking);
+router.get('/tracking/:email_id', obtenerTrackingDetallado);
 
 module.exports = router;
