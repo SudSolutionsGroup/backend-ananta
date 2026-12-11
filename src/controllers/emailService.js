@@ -400,7 +400,7 @@ exports.enviarCorreoConfirmacionContacto = async (req, res) => {
                                 <p class="cta-text">
                                     Después de ver el video, chatea directamente con uno de nuestros asesores de ventas para resolver todas tus dudas y agendar una demostración personalizada.
                                 </p>
-                                <a href="https://wa.me/9932779253?text=Vi%20el%20v%C3%ADdeo%20de%20Ananta%20ERP%20por%20correo%20y%20me%20quiero%20una%20cotizaci%C3%B3n" class="contact-button">
+                                <a href="https://wa.me/50230088453?text=Vi%20el%20v%C3%ADdeo%20de%20Ananta%20ERP%20por%20correo%20y%20me%20quiero%20una%20cotizaci%C3%B3n" class="contact-button">
                                     💬 Chatear con Asesor
                                 </a>
                             </div>
