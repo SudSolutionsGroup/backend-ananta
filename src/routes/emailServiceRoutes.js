@@ -1,5 +1,6 @@
 const express = require('express');
 const router = express.Router();
+const requireAuth = require('../middleware/requireAuth');
 const {
   enviarCorreoConfirmacionContacto,
   enviarCorreoNotificacionContactoAdmin,
@@ -12,8 +13,8 @@ const {
 const { obtenerEstadisticasTracking, obtenerTrackingDetallado } = require('../controllers/trackingController');
 
 // Rutas de tracking
-router.get('/stats', obtenerEstadisticasTracking);
-router.get('/tracking/:email_id', obtenerTrackingDetallado);
+router.get('/stats', requireAuth, obtenerEstadisticasTracking);
+router.get('/tracking/:email_id', requireAuth, obtenerTrackingDetallado);
 /**
  * @route POST /api/contacto/enviar-confirmacion
  * @desc Envía correo de confirmación al cliente
@@ -33,7 +34,7 @@ router.post('/enviar-notificacion-admin', enviarCorreoNotificacionContactoAdmin)
  * @desc Envía correo personalizado desde el panel de administración
  * @access Private
  */
-router.post('/send', enviarCorreoPersonalizado);
+router.post('/send', requireAuth, enviarCorreoPersonalizado);
 
 /**
  * @route POST /api/compras/enviar-confirmacion-compra
@@ -52,13 +53,13 @@ router.post('/enviar-notificacion-compra-admin', enviarCorreoNotificacionCompraA
 /**
  * @route POST /api/email/send-custom-html
  * @desc Envía correo con HTML personalizado (para contenido de IA)
- * @access Public
+ * @access Private (dashboard)
  */
-router.post('/send-custom-html', enviarCorreoHTMLPersonalizado); // ← Añade esta nueva ruta
+router.post('/send-custom-html', requireAuth, enviarCorreoHTMLPersonalizado); // ← Añade esta nueva ruta
 
 router.get('/track/:email_id/pixel.gif', trackEmailApertura);
 
-router.get('/stats', obtenerEstadisticasTracking);
-router.get('/tracking/:email_id', obtenerTrackingDetallado);
+router.get('/stats', requireAuth, obtenerEstadisticasTracking);
+router.get('/tracking/:email_id', requireAuth, obtenerTrackingDetallado);
 
 module.exports = router;

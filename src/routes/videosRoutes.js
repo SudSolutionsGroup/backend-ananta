@@ -1,15 +1,16 @@
 const express = require('express');
 const router = express.Router();
+const requireAuth = require('../middleware/requireAuth');
 const videosController = require('../controllers/videosController');
 
 // Ruta para obtener todas las categorías
-router.get('/categorias', videosController.getAllCategories);
+router.get('/categorias', requireAuth, videosController.getAllCategories);
 // Rutas para videos
-router.get('/', videosController.getAllVideos);
-router.get('/:id', videosController.getVideoById);
-router.post('', videosController.createVideo);
-router.put('/:id', videosController.updateVideo);
-router.delete('/:id', videosController.deleteVideo);
+router.get('/', requireAuth, videosController.getAllVideos);
+router.get('/:id', requireAuth, videosController.getVideoById);
+router.post('', requireAuth, videosController.createVideo);
+router.put('/:id', requireAuth, videosController.updateVideo);
+router.delete('/:id', requireAuth, videosController.deleteVideo);
 
 // Ruta para obtener videos por categoría
 router.get('/categoria/:id_categoria', videosController.getVideosByCategory);
