@@ -23,7 +23,8 @@ const generarEmailId = () => {
 
 // Función para crear pixel tracker
 const crearPixelTracker = (email_id) => {
-  return `https://backend-ananta-omar-gomezs-projects.vercel.app/api/contacto/track/${email_id}/pixel.gif`;
+  // Dirección propia del servidor en la cuenta de Vercel de Sud.
+  return `https://backend-ananta.vercel.app/api/contacto/track/${email_id}/pixel.gif`;
 };
 /**
  * @desc Envía un correo de confirmación al cliente que ha hecho contacto

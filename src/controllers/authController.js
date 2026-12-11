@@ -24,7 +24,7 @@ const authController = {
             const token = jwt.sign(
                 { id: usuario.id, username: usuario.username, rol: usuario.rol },
                 process.env.SUPABASE_JWT_SECRET,
-                { expiresIn: '1h' }
+                { expiresIn: '8h' } // una jornada de trabajo en el dashboard
             );
             
             res.json({ token, usuario: { id: usuario.id, username: usuario.username, email: usuario.email, rol: usuario.rol } });
