@@ -2,6 +2,7 @@ const nodemailer = require('nodemailer');
 require('dotenv').config();
 const { registrarEnvioEmail, registrarAperturaEmail } = require('../models/EmailTracking');
 const crypto = require('crypto');
+const { nombrePais } = require('../models/paisesModel');
 
 const transporter = nodemailer.createTransport({
   host: 'colombia.sudsolutions.mx', // ← Servidor SMTP
@@ -489,11 +490,7 @@ exports.enviarCorreoNotificacionContactoAdmin = async (req, res) => {
       '5': 'Socios'
     };
 
-    const paisesMap = {
-      '1': 'México',
-      '2': 'Estados Unidos',
-      '3': 'Colombia'
-    };
+    const nombreDelPais = await nombrePais(pais);
 
     const htmlContent = `
     <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 600px; margin: 0 auto; color: #e0e0e0; background-color: #0a0a0a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 32px; border: 1px solid #2a2a2a;">
@@ -544,7 +541,7 @@ exports.enviarCorreoNotificacionContactoAdmin = async (req, res) => {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
           <div>
             <p style="margin: 0; font-weight: 600; color: #9BBF5F;">País:</p>
-            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${paisesMap[pais]}</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${nombreDelPais}</p>
           </div>
 
           <div>
@@ -775,13 +772,7 @@ exports.enviarCorreoNotificacionCompraAdmin = async (req, res) => {
 
     const modulosList = modulos.map(m => `<li style="margin-bottom: 6px;">${m.title || m}</li>`).join('');
 
-    // Mapeo de países (puedes ajustar según tus necesidades)
-    const paisesMap = {
-      '1': 'México',
-      '2': 'Estados Unidos',
-      '3': 'Colombia'
-      // Agrega más países según sea necesario
-    };
+    const nombreDelPais = await nombrePais(pais);
 
     const htmlContent = `
     <div style="font-family: 'Helvetica Neue', Arial, sans-serif; max-width: 700px; margin: 0 auto; color: #e0e0e0; background-color: #0a0a0a; border-radius: 12px; overflow: hidden; box-shadow: 0 4px 20px rgba(0,0,0,0.3); padding: 32px; border: 1px solid #2a2a2a;">
@@ -825,7 +816,7 @@ exports.enviarCorreoNotificacionCompraAdmin = async (req, res) => {
         <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 16px;">
           <div>
             <p style="margin: 0; font-weight: 600; color: #9BBF5F;">País:</p>
-            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${paisesMap[pais] || 'No especificado'}</p>
+            <p style="margin: 4px 0; font-size: 14px; color: #b0b0b0;">${nombreDelPais}</p>
           </div>
 
           <div>
